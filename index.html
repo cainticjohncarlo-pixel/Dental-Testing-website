@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentalAI Pro — AI Automation for Modern Dental Practices</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1a1a2e;
+      background: #fff;
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ── Color Tokens ─────────────────────────────── */
+    :root {
+      --navy:      #0d1b4b;
+      --navy-mid:  #162d7a;
+      --navy-deep: #0a0f24;
+      --blue:      #1e56c8;
+      --teal:      #00b4d8;
+      --green:     #22c55e;
+      --light:     #f0f6ff;
+      --white:     #ffffff;
+      --gray:      #64748b;
+      --text:      #374151;
+      --border:    #e2e8f0;
+      --radius:    14px;
+    }
+
+    /* ── Utility ──────────────────────────────────── */
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .badge {
+      display: inline-block;
+      background: rgba(0,180,216,.12);
+      color: var(--teal);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 100px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 30px;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,86,200,.25); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-outline { background: transparent; color: var(--blue); border: 2px solid var(--blue); }
+    .btn-outline:hover { background: var(--blue); color: #fff; }
+    .section-title { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.2; }
+    .section-sub { color: var(--gray); font-size: 1.1rem; margin-top: 12px; max-width: 560px; }
+
+    /* ── Nav ──────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px; max-width: 1140px; margin: 0 auto;
+    }
+    .nav-logo {
+      font-size: 1.25rem; font-weight: 800;
+      color: var(--navy);
+    }
+    .nav-logo span { color: var(--teal); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { font-size: .95rem; color: var(--gray); font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--blue); }
+    .nav-cta { display: flex; gap: 12px; }
+
+    /* ── Hero ─────────────────────────────────────── */
+    #hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--blue) 100%);
+      color: #fff;
+      padding: 100px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(0,180,216,.18), transparent);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-eyebrow { color: var(--teal); font-size: .875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 16px; }
+    .hero-title { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .hero-title em { font-style: normal; color: var(--teal); }
+    .hero-desc { color: rgba(255,255,255,.8); font-size: 1.1rem; margin: 20px 0 36px; max-width: 500px; }
+    .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 32px; margin-top: 48px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,.15); }
+    .stat-num { font-size: 2rem; font-weight: 900; color: #fff; }
+    .stat-label { font-size: .85rem; color: rgba(255,255,255,.6); margin-top: 2px; }
+
+    .hero-visual {
+      display: flex; flex-direction: column; gap: 16px;
+      position: relative; z-index: 1;
+    }
+    .dashboard-card {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      backdrop-filter: blur(8px);
+    }
+    .dash-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .dash-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .dash-icon.blue  { background: rgba(30,86,200,.3); }
+    .dash-icon.teal  { background: rgba(0,180,216,.3); }
+    .dash-icon.green { background: rgba(34,197,94,.3); }
+    .dash-label { font-weight: 600; font-size: .95rem; color: #fff; }
+    .progress-bar { height: 6px; background: rgba(255,255,255,.15); border-radius: 100px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 100px; }
+    .progress-fill.blue  { background: var(--blue); width: 87%; }
+    .progress-fill.teal  { background: var(--teal); width: 72%; }
+    .progress-fill.green { background: var(--green);  width: 94%; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: .78rem; color: rgba(255,255,255,.55); margin-top: 6px; }
+
+    .pulse-ring {
+      position: absolute; top: -20px; right: -20px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,180,216,.3), transparent 70%);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:.6;} 50%{transform:scale(1.15);opacity:1;} }
+
+    /* ── Logos Strip ──────────────────────────────── */
+    #logos {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--light);
+    }
+    .logos-label { text-align: center; font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gray); margin-bottom: 24px; }
+    .logos-strip { display: flex; gap: 40px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .logo-chip {
+      padding: 8px 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: .85rem;
+      color: var(--gray);
+      background: #fff;
+    }
+
+    /* ── Services ─────────────────────────────────── */
+    #services { padding: 100px 0; }
+    .services-header { margin-bottom: 60px; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+    .service-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      transition: border-color .25s, box-shadow .25s, transform .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card:hover {
+      border-color: var(--blue);
+      box-shadow: 0 12px 40px rgba(30,86,200,.1);
+      transform: translateY(-4px);
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      opacity: 0; transition: opacity .25s;
+    }
+    .service-card:hover::before { opacity: 1; }
+    .svc-icon { font-size: 2.2rem; margin-bottom: 16px; }
+    .svc-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+    .svc-desc { color: var(--gray); font-size: .95rem; line-height: 1.65; }
+    .svc-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .svc-tag {
+      font-size: .72rem; font-weight: 600;
+      background: var(--light); color: var(--blue);
+      padding: 3px 10px; border-radius: 100px;
+    }
+
+    /* ── Results ──────────────────────────────────── */
+    #results {
+      background: var(--navy);
+      color: #fff;
+      padding: 100px 0;
+    }
+    .results-header { margin-bottom: 60px; }
+    .results-header .section-sub { color: rgba(255,255,255,.6); }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 28px;
+    }
+    .result-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      text-align: center;
+    }
+    .result-num { font-size: 3rem; font-weight: 900; color: var(--teal); }
+    .result-label { font-size: 1rem; font-weight: 600; margin-top: 6px; }
+    .result-desc { font-size: .85rem; color: rgba(255,255,255,.55); margin-top: 6px; }
+
+    /* ── Case Studies ─────────────────────────────── */
+    #cases { padding: 100px 0; background: var(--light); }
+    .cases-header { margin-bottom: 60px; }
+    .cases-list { display: flex; flex-direction: column; gap: 32px; }
+    .case-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .case-body { padding: 40px; }
+    .case-tag {
+      display: inline-block;
+      font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--blue); background: var(--light);
+      padding: 4px 12px; border-radius: 100px; margin-bottom: 16px;
+    }
+    .case-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
+    .case-desc { color: var(--gray); font-size: .95rem; line-height: 1.7; }
+    .case-metrics { display: flex; gap: 24px; margin-top: 24px; }
+    .metric-val { font-size: 1.5rem; font-weight: 800; color: var(--blue); }
+    .metric-label { font-size: .78rem; color: var(--gray); margin-top: 2px; }
+    .case-aside {
+      background: linear-gradient(135deg, var(--navy), #1e56c8);
+      padding: 40px;
+      display: flex; flex-direction: column; justify-content: center;
+      color: #fff;
+    }
+    .quote-mark { font-size: 4rem; line-height: .5; opacity: .3; font-family: Georgia, serif; }
+    .quote-text { font-size: 1.05rem; line-height: 1.7; color: rgba(255,255,255,.9); margin: 16px 0; }
+    .quote-author { font-size: .85rem; font-weight: 600; color: var(--teal); }
+
+    /* ── Process ──────────────────────────────────── */
+    #process { padding: 100px 0; }
+    .process-header { margin-bottom: 60px; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; position: relative; }
+    .steps::before {
+      content: '';
+      position: absolute; top: 36px; left: 10%; right: 10%; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+    }
+    .step { text-align: center; padding: 0 20px; position: relative; }
+    .step-num {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      color: #fff; font-weight: 900; font-size: 1.4rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; position: relative; z-index: 1;
+      box-shadow: 0 6px 20px rgba(30,86,200,.35);
+    }
+    .step-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .step-desc { font-size: .88rem; color: var(--gray); line-height: 1.6; }
+
+    /* ── Testimonials ─────────────────────────────── */
+    #testimonials { padding: 100px 0; background: var(--light); }
+    .testimonials-header { margin-bottom: 60px; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .testi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 32px;
+    }
+    .stars { color: #f59e0b; font-size: 1.1rem; margin-bottom: 16px; letter-spacing: 2px; }
+    .testi-text { color: var(--text); font-size: .95rem; line-height: 1.75; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 1rem; flex-shrink: 0;
+    }
+    .author-name { font-weight: 700; font-size: .9rem; }
+    .author-title { font-size: .78rem; color: var(--gray); }
+
+    /* ── Pricing ──────────────────────────────────── */
+    #pricing { padding: 100px 0; }
+    .pricing-header { text-align: center; margin-bottom: 60px; }
+    .pricing-header .section-sub { margin: 12px auto 0; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 960px; margin: 0 auto; }
+    .price-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      position: relative;
+    }
+    .price-card.featured {
+      border-color: var(--blue);
+      box-shadow: 0 20px 60px rgba(30,86,200,.15);
+    }
+    .featured-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      padding: 5px 18px; border-radius: 100px;
+    }
+    .plan-name { font-size: 1rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; }
+    .plan-price { font-size: 2.8rem; font-weight: 900; margin: 12px 0 4px; }
+    .plan-price span { font-size: 1rem; font-weight: 500; color: var(--gray); }
+    .plan-desc { font-size: .88rem; color: var(--gray); margin-bottom: 28px; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; }
+    .check { color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .plan-cta { width: 100%; padding: 14px; border-radius: 100px; font-weight: 700; font-size: 1rem; cursor: pointer; border: none; transition: .2s; }
+    .plan-cta.primary { background: var(--blue); color: #fff; }
+    .plan-cta.primary:hover { background: #1644b0; }
+    .plan-cta.outline { background: transparent; border: 2px solid var(--border); color: var(--navy); }
+    .plan-cta.outline:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ── CTA Section ──────────────────────────────── */
+    #cta {
+      background: linear-gradient(135deg, var(--navy), #1e56c8);
+      color: #fff; padding: 100px 0; text-align: center;
+    }
+    #cta .section-title { color: #fff; }
+    .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-white { background: #fff; color: var(--navy); }
+    .btn-white:hover { background: var(--light); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+    /* ── Footer ───────────────────────────────────── */
+    footer {
+      background: var(--navy-deep);
+      color: rgba(255,255,255,.6);
+      padding: 60px 0 32px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+    .footer-brand .nav-logo { margin-bottom: 14px; display: block; }
+    .footer-brand p { font-size: .88rem; line-height: 1.7; max-width: 260px; }
+    .footer-col h4 { font-size: .85rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col li a { font-size: .88rem; transition: color .2s; }
+    .footer-col li a:hover { color: var(--teal); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.08); padding-top: 28px; display: flex; justify-content: space-between; font-size: .8rem; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-bottom a { color: rgba(255,255,255,.6); }
+    .footer-bottom a:hover { color: var(--teal); }
+
+    /* ── Responsive ───────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-grid, .case-card { grid-template-columns: 1fr; }
+      .case-aside { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .steps::before { display: none; }
+      nav .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero-stats { flex-wrap: wrap; gap: 20px; }
+    }
+
+    /* ── Button Size Variants ──────────────────────── */
+    .btn-sm { padding: 10px 22px; font-size: .9rem; }
+
+    /* ── Section overrides for dark backgrounds ─────── */
+    #results .section-title { color: #fff; }
+    #cta .section-sub { color: rgba(255,255,255,.7); margin: 16px auto 36px; }
+
+    /* ── Badge Variants ────────────────────────────── */
+    .badge--dark { background: rgba(0,180,216,.2); color: var(--teal); }
+    .badge--ghost { background: rgba(255,255,255,.15); color: rgba(255,255,255,.9); }
+
+    /* ── Button Variants ───────────────────────────── */
+    .btn-outline-light { color: #fff; border-color: rgba(255,255,255,.4); }
+    .btn-outline-light:hover { background: rgba(255,255,255,.12); color: #fff; box-shadow: none; }
+
+    /* ── Form ──────────────────────────────────────── */
+    .form-label {
+      display: block;
+      font-size: .85rem; font-weight: 600;
+      margin-bottom: 6px; color: var(--text);
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: .95rem;
+      outline: none;
+      background: #fff;
+      transition: border-color .2s;
+    }
+    .form-input:focus { border-color: var(--blue); }
+    .btn-submit {
+      width: 100%; padding: 15px;
+      background: var(--blue); color: #fff;
+      border: none; border-radius: 100px;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-submit:hover { background: #1644b0; }
+
+    /* ── Contact Section ───────────────────────────── */
+    #contact { padding: 80px 0; background: #f8faff; }
+    .container--narrow { max-width: 640px; }
+
+    /* ── Footer Links ──────────────────────────────── */
+    .footer-links { display: flex; gap: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <span class="nav-logo">Dental<span>AI</span> Pro</span>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#cases">Case Studies</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-outline btn-sm">Book a Call</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <p class="hero-eyebrow">AI Automation for Dentistry</p>
+        <h1 class="hero-title">
+          Run a Smarter Practice.<br>
+          <em>Automate the Rest.</em>
+        </h1>
+        <p class="hero-desc">
+          We build custom AI workflows that handle your appointments, follow-ups, billing reminders, and patient communications — so your team focuses on care, not admin.
+        </p>
+        <div class="hero-ctas">
+          <a href="#contact" class="btn btn-primary">Get a Free Audit</a>
+          <a href="#cases" class="btn btn-outline btn-outline-light">See Results</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num">40+</div>
+            <div class="stat-label">Dental Practices Automated</div>
+          </div>
+          <div>
+            <div class="stat-num">18h</div>
+            <div class="stat-label">Avg. Hours Saved / Week</div>
+          </div>
+          <div>
+            <div class="stat-num">97%</div>
+            <div class="stat-label">Client Satisfaction Rate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="pulse-ring"></div>
+        <div class="dashboard-card">
+          <div class="dash-head">
+            <div class="dash-icon blue">📅</div>
+            <span class="dash-label">Appointment Automation</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill blue"></div></div>
+          <div class="progress-meta"><span>Confirmations sent</span><span>87%</span></div>
+        </div>
+        <div class="dashboard-card">
+          <div class="dash-head">
+            <div class="dash-icon teal">💬</div>
+            <span class="dash-label">Patient Follow-Up AI</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill teal"></div></div>
+          <div class="progress-meta"><span>Response rate</span><span>72%</span></div>
+        </div>
+        <div class="dashboard-card">
+          <div class="dash-head">
+            <div class="dash-icon green">💰</div>
+            <span class="dash-label">Billing & Collections</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill green"></div></div>
+          <div class="progress-meta"><span>Recovery rate</span><span>94%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Trusted By ────────────────────────────────────── -->
+<section id="logos">
+  <div class="container">
+    <p class="logos-label">Integrated with the tools your practice already uses</p>
+    <div class="logos-strip">
+      <div class="logo-chip">Dentrix</div>
+      <div class="logo-chip">Eaglesoft</div>
+      <div class="logo-chip">Open Dental</div>
+      <div class="logo-chip">Curve Dental</div>
+      <div class="logo-chip">Weave</div>
+      <div class="logo-chip">RevenueWell</div>
+      <div class="logo-chip">Google Workspace</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Services ─────────────────────────────────────── -->
+<section id="services">
+  <div class="container">
+    <div class="services-header">
+      <div class="badge">What We Do</div>
+      <h2 class="section-title">AI Workflows Built for Dental Practices</h2>
+      <p class="section-sub">Each automation is custom-built for your software stack, team workflows, and patient communication style.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card">
+        <div class="svc-icon">📅</div>
+        <h3 class="svc-title">Appointment Scheduling & Reminders</h3>
+        <p class="svc-desc">Automated SMS and email reminders, two-way confirmation, and no-show follow-ups that reduce cancellations by up to 35%.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">SMS & Email</span>
+          <span class="svc-tag">2-way Confirm</span>
+          <span class="svc-tag">Recall Sequences</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="svc-icon">🤖</div>
+        <h3 class="svc-title">AI Patient Communication</h3>
+        <p class="svc-desc">An AI assistant that handles FAQs, treatment follow-ups, and patient intake forms 24/7 — in your practice's tone and voice.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">24/7 Chatbot</span>
+          <span class="svc-tag">Custom Voice</span>
+          <span class="svc-tag">Intake Forms</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="svc-icon">💰</div>
+        <h3 class="svc-title">Billing & Collections Automation</h3>
+        <p class="svc-desc">Automatic insurance claim follow-ups, patient balance reminders, and payment plan nudges that improve collections without awkward calls.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Insurance Claims</span>
+          <span class="svc-tag">AR Follow-Up</span>
+          <span class="svc-tag">Payment Plans</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="svc-icon">⭐</div>
+        <h3 class="svc-title">Review & Reputation Management</h3>
+        <p class="svc-desc">Automatically request Google reviews post-visit, monitor mentions, and respond to feedback — boosting your online presence passively.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Google Reviews</span>
+          <span class="svc-tag">Auto Response</span>
+          <span class="svc-tag">Sentiment Alerts</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="svc-icon">📊</div>
+        <h3 class="svc-title">Practice Analytics & Reporting</h3>
+        <p class="svc-desc">Weekly automated dashboards delivered to your inbox: production per provider, case acceptance rates, hygiene recare performance, and more.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Weekly Reports</span>
+          <span class="svc-tag">KPI Dashboards</span>
+          <span class="svc-tag">Trend Alerts</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="svc-icon">📋</div>
+        <h3 class="svc-title">Staff & Operations Workflows</h3>
+        <p class="svc-desc">Automated new-hire onboarding checklists, supply reorder triggers, end-of-day summaries, and Slack/Teams alerts for your front desk team.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Onboarding</span>
+          <span class="svc-tag">Supply Alerts</span>
+          <span class="svc-tag">Team Notifications</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Results ───────────────────────────────────────── -->
+<section id="results">
+  <div class="container">
+    <div class="results-header">
+      <div class="badge badge--dark">By the Numbers</div>
+      <h2 class="section-title">Real Results Across Our Client Practices</h2>
+      <p class="section-sub">Average outcomes measured across 40+ dental practices after 90 days of automation.</p>
+    </div>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-num">35%</div>
+        <div class="result-label">Fewer No-Shows</div>
+        <div class="result-desc">Automated reminder sequences cut cancellations significantly</div>
+      </div>
+      <div class="result-card">
+        <div class="result-num">18h</div>
+        <div class="result-label">Saved Per Week</div>
+        <div class="result-desc">Average admin hours reclaimed per practice per week</div>
+      </div>
+      <div class="result-card">
+        <div class="result-num">2.4x</div>
+        <div class="result-label">More Reviews</div>
+        <div class="result-desc">Automated review requests drive organic growth</div>
+      </div>
+      <div class="result-card">
+        <div class="result-num">$12k</div>
+        <div class="result-label">Revenue Recovered</div>
+        <div class="result-desc">Average monthly collections improvement from AR automation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Case Studies ──────────────────────────────────── -->
+<section id="cases">
+  <div class="container">
+    <div class="cases-header">
+      <div class="badge">Case Studies</div>
+      <h2 class="section-title">Practices That Transformed with AI</h2>
+      <p class="section-sub">Real workflows, real outcomes — from single-provider offices to multi-location DSOs.</p>
+    </div>
+    <div class="cases-list">
+
+      <div class="case-card">
+        <div class="case-body">
+          <span class="case-tag">General Dentistry · 3 Providers</span>
+          <h3 class="case-title">Sunrise Dental: From 23% No-Show Rate to 9%</h3>
+          <p class="case-desc">Sunrise Dental was losing 3–4 appointments per day to no-shows. We built a multi-step reminder workflow: SMS 72h out, email 24h out, and a personalised confirmation call script via AI — all integrated with their Dentrix account.</p>
+          <div class="case-metrics">
+            <div class="metric"><div class="metric-val">14pts</div><div class="metric-label">Drop in No-Show Rate</div></div>
+            <div class="metric"><div class="metric-val">$8,400</div><div class="metric-label">Monthly Revenue Recovered</div></div>
+            <div class="metric"><div class="metric-val">12h</div><div class="metric-label">Front Desk Hours Saved/Wk</div></div>
+          </div>
+        </div>
+        <div class="case-aside">
+          <div class="quote-mark">"</div>
+          <p class="quote-text">The automation paid for itself in the first month. Our front desk team finally has time to actually greet patients instead of being on the phone all day.</p>
+          <p class="quote-author">— Dr. Sarah M., Practice Owner</p>
+        </div>
+      </div>
+
+      <div class="case-card">
+        <div class="case-body">
+          <span class="case-tag">Multi-Location DSO · 6 Locations</span>
+          <h3 class="case-title">PearlSmile Group: Unified Reporting Across All Locations</h3>
+          <p class="case-desc">Managing KPIs across 6 practices meant hours of manual spreadsheet work weekly. We built automated daily production reports, provider performance dashboards, and hygiene recare alerts that go straight to the operations team each morning.</p>
+          <div class="case-metrics">
+            <div class="metric"><div class="metric-val">20h</div><div class="metric-label">Management Hours Saved/Wk</div></div>
+            <div class="metric"><div class="metric-val">6 loc.</div><div class="metric-label">Unified in One Dashboard</div></div>
+            <div class="metric"><div class="metric-val">31%</div><div class="metric-label">Increase in Recare Bookings</div></div>
+          </div>
+        </div>
+        <div class="case-aside">
+          <div class="quote-mark">"</div>
+          <p class="quote-text">I used to spend Sunday evenings building reports. Now I wake up Monday morning and everything is already in my inbox, ready to share with my regional managers.</p>
+          <p class="quote-author">— Operations Director, PearlSmile Group</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Process ───────────────────────────────────────── -->
+<section id="process">
+  <div class="container">
+    <div class="process-header">
+      <div class="badge">How It Works</div>
+      <h2 class="section-title">Up and Running in 3–4 Weeks</h2>
+      <p class="section-sub">A streamlined onboarding process with no disruption to your existing workflows.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3 class="step-title">Discovery Call</h3>
+        <p class="step-desc">We audit your current workflows, tech stack, and biggest time drains to identify the highest-impact automations.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3 class="step-title">Custom Build</h3>
+        <p class="step-desc">We design and build your automation workflows, integrated with your practice management software and communication tools.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3 class="step-title">Test & Refine</h3>
+        <p class="step-desc">We run thorough testing with your team, gather feedback, and adjust the workflows until everything feels exactly right.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h3 class="step-title">Go Live & Support</h3>
+        <p class="step-desc">We flip the switch, train your team, and stay on for ongoing monitoring and support — no handoff and disappear.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials ──────────────────────────────────── -->
+<section id="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="badge">Testimonials</div>
+      <h2 class="section-title">Dentists Love Working With Us</h2>
+    </div>
+    <div class="testimonials-grid">
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"I was skeptical AI could understand the nuances of dental communication, but the follow-up sequences sound exactly like my team wrote them. Patients haven't noticed any difference — only that we respond faster."</p>
+        <div class="testi-author">
+          <div class="avatar">DK</div>
+          <div>
+            <div class="author-name">Dr. David K.</div>
+            <div class="author-title">Orthodontist, Chicago IL</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Our Google reviews went from 87 to 214 in four months without us doing anything manually. The automation requests reviews at just the right time after a positive appointment."</p>
+        <div class="testi-author">
+          <div class="avatar">RP</div>
+          <div>
+            <div class="author-name">Dr. Rachel P.</div>
+            <div class="author-title">Cosmetic Dentist, Austin TX</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The billing automation alone recovered over $15,000 in outstanding balances in the first 60 days. I wish I had done this three years ago instead of paying a collections agency."</p>
+        <div class="testi-author">
+          <div class="avatar">JL</div>
+          <div>
+            <div class="author-name">Dr. James L.</div>
+            <div class="author-title">Periodontics, Denver CO</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Pricing ───────────────────────────────────────── -->
+<section id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="badge">Pricing</div>
+      <h2 class="section-title">Straightforward Plans. No Surprises.</h2>
+      <p class="section-sub">All plans include setup, integration, and ongoing support. No long-term contracts required.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="price-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">$797 <span>/ mo</span></div>
+        <p class="plan-desc">Perfect for single-provider practices getting started with automation.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Appointment reminders & confirmations</li>
+          <li><span class="check">✓</span> Post-visit review requests</li>
+          <li><span class="check">✓</span> Basic billing reminder sequences</li>
+          <li><span class="check">✓</span> 1 practice management integration</li>
+          <li><span class="check">✓</span> Monthly performance report</li>
+          <li><span class="check">✓</span> Email support</li>
+        </ul>
+        <button class="plan-cta outline">Get Started</button>
+      </div>
+
+      <div class="price-card featured">
+        <div class="featured-badge">Most Popular</div>
+        <div class="plan-name">Growth</div>
+        <div class="plan-price">$1,497 <span>/ mo</span></div>
+        <p class="plan-desc">For established practices ready to automate the full patient journey.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Starter</li>
+          <li><span class="check">✓</span> AI patient communication bot</li>
+          <li><span class="check">✓</span> Advanced AR & collections workflow</li>
+          <li><span class="check">✓</span> Recall & reactivation sequences</li>
+          <li><span class="check">✓</span> 3 software integrations</li>
+          <li><span class="check">✓</span> Weekly KPI dashboard</li>
+          <li><span class="check">✓</span> Priority Slack/email support</li>
+        </ul>
+        <button class="plan-cta primary">Get Started</button>
+      </div>
+
+      <div class="price-card">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">Custom</div>
+        <p class="plan-desc">Multi-location DSOs and high-volume practices with complex needs.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Growth</li>
+          <li><span class="check">✓</span> Multi-location support</li>
+          <li><span class="check">✓</span> Custom AI workflows on request</li>
+          <li><span class="check">✓</span> Dedicated account manager</li>
+          <li><span class="check">✓</span> Staff training sessions</li>
+          <li><span class="check">✓</span> SLA & compliance review</li>
+        </ul>
+        <button class="plan-cta outline">Contact Us</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────── -->
+<section id="cta">
+  <div class="container">
+    <div class="badge badge--ghost">Free Practice Audit</div>
+    <h2 class="section-title">Ready to See What's Possible for Your Practice?</h2>
+    <p class="section-sub">Book a 30-minute discovery call. We'll map out your biggest automation opportunities — no commitment required.</p>
+    <div class="cta-buttons">
+      <a href="#contact" class="btn btn-white">Book a Free Call</a>
+      <a href="#cases" class="btn btn-outline btn-outline-light">View Case Studies</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Contact ───────────────────────────────────────── -->
+<section id="contact">
+  <div class="container container--narrow">
+    <div style="text-align:center;margin-bottom:40px;">
+      <div class="badge">Get in Touch</div>
+      <h2 class="section-title">Book Your Free Workflow Audit</h2>
+      <p class="section-sub" style="margin:12px auto 0;">Tell us about your practice and we'll reach out within one business day.</p>
+    </div>
+    <form style="display:flex;flex-direction:column;gap:16px;" onsubmit="handleSubmit(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" placeholder="Jane" required />
+        </div>
+        <div>
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" placeholder="Smith" required />
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Work Email</label>
+        <input type="email" class="form-input" placeholder="jane@yourpractice.com" required />
+      </div>
+      <div>
+        <label class="form-label">Practice Name</label>
+        <input type="text" class="form-input" placeholder="Sunrise Dental" required />
+      </div>
+      <div>
+        <label class="form-label">Number of Providers</label>
+        <select class="form-input" style="appearance:none;">
+          <option>1 Provider</option>
+          <option>2–3 Providers</option>
+          <option>4–6 Providers</option>
+          <option>7+ Providers / DSO</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Biggest Challenge Right Now</label>
+        <textarea rows="3" class="form-input" style="resize:vertical;"
+          placeholder="e.g. too many no-shows, billing follow-up taking too long, want more Google reviews…"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">Book My Free Audit →</button>
+    </form>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="nav-logo">Dental<span>AI</span> Pro</span>
+        <p>AI automation solutions built exclusively for dental practices. Save time, recover revenue, and grow your online reputation — on autopilot.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Appointment Reminders</a></li>
+          <li><a href="#services">AI Communication</a></li>
+          <li><a href="#services">Billing Automation</a></li>
+          <li><a href="#services">Review Management</a></li>
+          <li><a href="#services">Analytics & Reports</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#cases">Case Studies</a></li>
+          <li><a href="#process">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#contact">Book a Call</a></li>
+          <li><a href="mailto:hello@dentalai.pro">hello@dentalai.pro</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 DentalAI Pro. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">HIPAA Compliance</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Form submit handler ──────────────────────────────
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalText = btn.textContent;
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '✓ Request Received! We\'ll be in touch soon.';
+      btn.style.background = 'var(--green)';
+      e.target.reset();
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 4000);
+    }, 1200);
+  }
+
+  // ── Scroll-reveal animation ──────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        setTimeout(() => { entry.target.style.transition = ''; }, 500);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-card, .result-card, .case-card, .testi-card, .price-card, .step').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
